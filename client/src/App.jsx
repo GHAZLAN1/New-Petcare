@@ -1,4 +1,3 @@
-
 import { Routes, Route, Navigate } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import ProtectedRoute from './components/ProtectedRoute';
@@ -8,6 +7,14 @@ import LostFound from './pages/LostFound';
 import MyReports from './pages/MyReports';
 import ReportFormPage from './pages/ReportFormPage';
 import FindClinics from './pages/FindClinics';
+import UserDashboard from './pages/UserDashboard';
+import AdminDashboard from './pages/AdminDashboard';
+import { useSelector } from 'react-redux';
+
+function DashboardRedirect() {
+  const user = useSelector((state) => state.auth.user);
+  return <Navigate to={user?.role === 'admin' ? '/admin' : '/dashboard'} replace />;
+}
 
 export default function App() {
   return (
@@ -15,35 +22,28 @@ export default function App() {
       <Navbar />
       <main className="container">
         <Routes>
-          <Route path="/" element={<Navigate to="/lost-found" replace />} />
+          <Route path="/" element={<DashboardRedirect />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
           <Route path="/lost-found" element={<LostFound />} />
           <Route path="/find-clinics" element={<FindClinics />} />
-          <Route
-            path="/my-reports"
-            element={
-              <ProtectedRoute>
-                <MyReports />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/reports/new"
-            element={
-              <ProtectedRoute>
-                <ReportFormPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/reports/:id/edit"
-            element={
-              <ProtectedRoute>
-                <ReportFormPage />
-              </ProtectedRoute>
-            }
-          />
+
+          <Route path="/dashboard" element={
+            <ProtectedRoute role="user"><UserDashboard /></ProtectedRoute>
+          } />
+          <Route path="/admin" element={
+            <ProtectedRoute role="admin"><AdminDashboard /></ProtectedRoute>
+          } />
+
+          <Route path="/my-reports" element={
+            <ProtectedRoute role="user"><MyReports /></ProtectedRoute>
+          } />
+          <Route path="/reports/new" element={
+            <ProtectedRoute><ReportFormPage /></ProtectedRoute>
+          } />
+          <Route path="/reports/:id/edit" element={
+            <ProtectedRoute><ReportFormPage /></ProtectedRoute>
+          } />
           <Route path="*" element={<Navigate to="/lost-found" replace />} />
         </Routes>
       </main>

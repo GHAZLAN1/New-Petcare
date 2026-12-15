@@ -6,12 +6,11 @@ import { LoginValidation } from '../validations/LoginValidation';
 import { login, resetStatus } from '../store/authSlice';
 
 export default function Login() {
-  const { isLoading, isError, message } = useSelector((state) => state.auth);
+  const { isLoading, isError, message, user } = useSelector((state) => state.auth);
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const [show, setShow] = useState(false);
 
-  // Remove any old error message when the page opens
   useEffect(() => { dispatch(resetStatus()); }, [dispatch]);
 
   const handleLogin = async (values, { resetForm }) => {
@@ -19,7 +18,8 @@ export default function Login() {
     const result = await dispatch(login(values));
     if (login.fulfilled.match(result)) {
       resetForm();
-      navigate('/my-reports', { replace: true });
+      const loggedInUser = result.payload.user;
+      navigate(loggedInUser.role === 'admin' ? '/admin' : '/dashboard', { replace: true });
     }
   };
 
@@ -33,13 +33,11 @@ export default function Login() {
           {({ errors, touched }) => (
             <Form noValidate>
               {isError && <div className="alert" role="alert">{message}</div>}
-
               <div className="field">
                 <label htmlFor="email">Email</label>
                 <Field id="email" name="email" type="email" placeholder="Enter your Email" className={errors.email && touched.email ? 'invalid' : ''} />
                 <ErrorMessage name="email" component="span" className="field-error" />
               </div>
-
               <div className="field">
                 <label htmlFor="password">Password</label>
                 <div className="password-wrap">
@@ -48,14 +46,12 @@ export default function Login() {
                 </div>
                 <ErrorMessage name="password" component="span" className="field-error" />
               </div>
-
               <button type="submit" className="btn btn-primary btn-block" disabled={isLoading}>
                 {isLoading ? 'Logging in…' : 'Login'}
               </button>
             </Form>
           )}
         </Formik>
-
         <p className="auth-switch">Don’t have an account? <Link to="/register">Register</Link></p>
       </div>
       <aside className="auth-side"><img src="/images/DogCat.png" alt="Pets" /><h2>Caring for pets builds a kinder world!</h2></aside>
