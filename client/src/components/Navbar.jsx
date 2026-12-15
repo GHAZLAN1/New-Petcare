@@ -6,6 +6,7 @@ export default function Navbar() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const user = useSelector((s) => s.auth.user);
+
   const handleLogout = () => {
     dispatch(logout());
     navigate("/login");

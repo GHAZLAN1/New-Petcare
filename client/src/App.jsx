@@ -15,7 +15,7 @@ export default function App() {
       <Navbar />
       <main className="container">
         <Routes>
-          <Route path="/" element={<Navigate to="/lost-found" replace />} />
+          <Route path="/" element={<DashboardRedirect />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
           <Route path="/lost-found" element={<LostFound />} />
