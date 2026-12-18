@@ -20,6 +20,8 @@ export default function Navbar() {
       <nav className="nav-links">
         <NavLink to="/lost-found">Lost and Found</NavLink>
         <NavLink to="/find-clinics">Find Clinics</NavLink>
+        <NavLink to="/petcare-guide">Pet-Care Guide</NavLink>
+        <NavLink to="/about-us">About Us</NavLink>
         {user?.role === 'user' && <NavLink to="/dashboard">Dashboard</NavLink>}
         {user?.role === 'admin' && <NavLink to="/admin">Admin Dashboard</NavLink>}
         {user?.role === 'user' && <NavLink to="/my-reports">My Reports</NavLink>}

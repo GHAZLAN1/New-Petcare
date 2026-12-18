@@ -10,6 +10,8 @@ import FindClinics from './pages/FindClinics';
 import UserDashboard from './pages/UserDashboard';
 import AdminDashboard from './pages/AdminDashboard';
 import { useSelector } from 'react-redux';
+import PetCareGuide from './pages/PetCareGuide';
+import AboutUs from './pages/AboutUs';
 
 function DashboardRedirect() {
   const user = useSelector((state) => state.auth.user);
@@ -27,7 +29,8 @@ export default function App() {
           <Route path="/register" element={<Register />} />
           <Route path="/lost-found" element={<LostFound />} />
           <Route path="/find-clinics" element={<FindClinics />} />
-
+          <Route path="/petcare-guide" element={<PetCareGuide />} />
+          <Route path="/about-us" element={<AboutUs />} />
           <Route path="/dashboard" element={
             <ProtectedRoute role="user"><UserDashboard /></ProtectedRoute>
           } />
@@ -45,6 +48,7 @@ export default function App() {
             <ProtectedRoute><ReportFormPage /></ProtectedRoute>
           } />
           <Route path="*" element={<Navigate to="/lost-found" replace />} />
+          
         </Routes>
       </main>
     </>
