@@ -8,6 +8,22 @@ import LostFound from './pages/LostFound';
 import MyReports from './pages/MyReports';
 import ReportFormPage from './pages/ReportFormPage';
 import FindClinics from './pages/FindClinics';
+import PetCareGuide from './pages/PetCareGuide';
+import { useSelector } from "react-redux";
+import UserDashboard from "./pages/UserDashboard";
+import AdminDashboard from "./pages/AdminDashboard";
+
+
+function DashboardRedirect() {
+  const user = useSelector((s) => s.auth.user);
+  if (!user) {
+    return <Navigate to="/lost-found" replace />;
+  }
+  if (user.role === "admin") {
+    return <AdminDashboard />;
+  }
+  return <UserDashboard />;
+}
 
 export default function App() {
   return (
@@ -20,6 +36,7 @@ export default function App() {
           <Route path="/register" element={<Register />} />
           <Route path="/lost-found" element={<LostFound />} />
           <Route path="/find-clinics" element={<FindClinics />} />
+          <Route path="/pet-care-guide" element={<PetCareGuide />} />
           <Route
             path="/my-reports"
             element={

@@ -2,6 +2,7 @@ import { NavLink, Link, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { logout } from "../store/authSlice";
 
+
 export default function Navbar() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -18,10 +19,13 @@ export default function Navbar() {
         <img src="/images/Logo.png" alt="PetCare" />
       </Link>
       <nav className="nav-links">
-        <NavLink to="/lost-found">Lost and Found</NavLink>
-        <NavLink to="/find-clinics">Find Clinics</NavLink>
-        {user && <NavLink to="/my-reports">My Reports</NavLink>}
-      </nav>
+      <NavLink to="/">Home</NavLink>
+      <NavLink to="/lost-found">Lost and Found</NavLink>
+      <NavLink to="/find-clinics">Find Clinics</NavLink>
+      <NavLink to="/pet-care-guide">Pet-Care Guide</NavLink>
+      {user && <NavLink to="/my-reports">My Reports</NavLink>}
+</nav>
+      
       <div className="nav-auth">
         {user ? (
           <>
