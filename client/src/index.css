@@ -733,20 +733,17 @@ legend {
   font-weight: 700;
   margin-bottom: 4px;
 }
-
 .guide-header p {
   color: var(--ink);
   font-size: 0.95rem;
   margin: 0;
 }
-
 .guide-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 40px;
   max-width: 850px;
 }
-
 .guide-card {
   background: #fff;
   border-radius: 14px;
@@ -757,46 +754,39 @@ legend {
   flex-direction: column;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
-
 .guide-card:hover {
   transform: translateY(-4px);
   box-shadow: 0 5px 14px rgba(23, 107, 94, 0.16);
 }
-
 .guide-card-image {
   display: block;
   width: 100%;
   height: 145px;
   object-fit: cover;
 }
-
 .guide-card-content {
   display: flex;
   flex-direction: column;
   flex: 1;
   padding: 12px 10px 10px;
 }
-
 .guide-card-content h2 {
   color: var(--ink);
   font-size: 0.95rem;
   font-weight: 500;
   margin: 0 0 6px;
 }
-
 .guide-card-content p {
   color: var(--ink);
   font-size: 0.78rem;
   line-height: 1.5;
   margin: 0 0 12px;
 }
-
 .guide-card-footer {
   display: flex;
   justify-content: flex-end;
   margin-top: auto;
 }
-
 .guide-card-footer .btn {
   border-radius: 7px;
   padding: 5px 12px;
@@ -813,7 +803,6 @@ legend {
   max-width: 850px;
   box-shadow: 0 2px 8px rgba(23, 107, 94, 0.12);
 }
-
 .guide-detail-image {
   display: block;
   width: 100%;
@@ -822,7 +811,6 @@ legend {
   border-radius: 12px;
   margin-bottom: 20px;
 }
-
 .guide-category {
   display: inline-block;
   background: var(--mint);
@@ -833,12 +821,10 @@ legend {
   font-weight: 600;
   margin-bottom: 12px;
 }
-
 .guide-detail h1 {
   font-size: 1.8rem;
   margin-bottom: 8px;
 }
-
 .guide-description {
   color: var(--muted);
   margin-bottom: 28px;
@@ -853,13 +839,11 @@ legend {
   font-size: 1.2rem;
   margin-bottom: 8px;
 }
-
 .guide-article-section p {
   color: var(--ink);
   line-height: 1.8;
   margin: 0;
 }
-
 .guide-disclaimer {
   background: var(--mint);
   color: var(--teal-dark);
@@ -877,7 +861,6 @@ legend {
     gap: 24px;
   }
 }
-
 @media (max-width: 550px) {
   .pet-guide {
     padding: 0 0 30px;

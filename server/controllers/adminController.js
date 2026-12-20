@@ -1,4 +1,3 @@
-
 const User = require('../models/User');
 const Report = require('../models/Report');
 
@@ -46,7 +45,6 @@ exports.getDashboard = async (req, res, next) => {
           : 'Pet owner'
       }))
     });
-
   } catch (error) {
     next(error);
   }

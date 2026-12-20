@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useSelector } from 'react-redux';
@@ -6,7 +5,6 @@ import { api } from '../api/api';
 
 export default function AdminDashboard() {
   const token = useSelector((state) => state.auth.token);
-
   const [dashboard, setDashboard] = useState(null);
   const [error, setError] = useState('');
 
