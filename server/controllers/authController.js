@@ -1,5 +1,6 @@
 
 const jwt = require('jsonwebtoken');
+const bcrypt = require('bcrypt');
 const User = require('../models/User');
 
 // Generate login token
@@ -116,14 +117,16 @@ exports.register = async (req, res) => {
       });
     }
 
-    // Demo only: store the dummy account password as entered
+    // Hash the password before saving
+    const hashedPassword = await bcrypt.hash(password, 10);
+
     const newUser = new User({
       firstName: firstName.trim(),
       lastName: lastName.trim(),
       phoneNumber: phoneNumber.trim(),
       email,
       location,
-      password
+      password: hashedPassword
     });
 
     await newUser.save();
@@ -162,8 +165,25 @@ exports.login = async (req, res) => {
       });
     }
 
-    // Demo only: compare the entered password directly
-    if (password !== user.password) {
+    // Check whether the stored password is hashed
+    const isHashedPassword = /^\$2[aby]\$/.test(user.password);
+
+    let passwordIsCorrect = false;
+
+    if (isHashedPassword) {
+      // Compare the entered password with its stored hash
+      passwordIsCorrect = await bcrypt.compare(
+        password,
+        user.password
+      );
+    } else if (password === user.password) {
+      // Upgrade an older plain-text password after successful login
+      passwordIsCorrect = true;
+      user.password = await bcrypt.hash(password, 10);
+      await user.save();
+    }
+
+    if (!passwordIsCorrect) {
       return res.status(401).send({
         message: 'Invalid Credentials'
       });

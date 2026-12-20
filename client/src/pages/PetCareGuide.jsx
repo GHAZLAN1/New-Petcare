@@ -1,5 +1,6 @@
 import { useState } from 'react';
- 
+
+
 const articles = [
   // 1. CAT DENTAL CARE
   {
@@ -34,7 +35,6 @@ const articles = [
       }
     ]
   },
- 
   // 2. BAD BREATH IN CATS
   {
     id: 2,
@@ -68,7 +68,6 @@ const articles = [
       }
     ]
   },
- 
   // 3. BAD BREATH IN DOGS
   {
     id: 3,
@@ -102,7 +101,6 @@ const articles = [
       }
     ]
   },
- 
   // 4. DOG FOOD AND NUTRITION
   {
     id: 4,
@@ -139,7 +137,6 @@ const articles = [
       }
     ]
   },
- 
   // 5. CANCER IN CATS
   {
     id: 5,
@@ -176,7 +173,6 @@ const articles = [
       }
     ]
   },
- 
   // 6. BATHING A CAT
   {
     id: 6,
@@ -185,7 +181,7 @@ const articles = [
     image: "/images/bathing-cat.jpg",
     category: "Cat Grooming",
     source: "Chewy",
-    sourceUrl: "https://www.chewy.com/education/cat/grooming/how-to-bathe-a-cat-step-by-step-tips-from-a-professional-groomer%22.",
+    sourceUrl: "https://www.chewy.com/education/cat/grooming/how-to-bathe-a-cat-step-by-step-tips-from-a-professional-groomer",
     content: [
       {
         heading: "Do cats need baths?",
@@ -213,7 +209,6 @@ const articles = [
       }
     ]
   },
- 
   // 7. INTRODUCING CATS
   {
     id: 7,
@@ -250,7 +245,6 @@ const articles = [
       }
     ]
   },
- 
   // 8. BRUSHING A DOG'S TEETH
   {
     id: 8,
@@ -259,7 +253,7 @@ const articles = [
     image: "/images/brush-dog-teeth.jpg",
     category: "Dog Dental Care",
     source: "Chewy",
-    sourceUrl: "https://www.chewy.com/education/dog/health-and-wellness/health-wellness-how-to-brush-your-dogs-teeth-live-to-tell-the-tale%22.",
+    sourceUrl: "https://www.chewy.com/education/dog/health-and-wellness/health-wellness-how-to-brush-your-dogs-teeth-live-to-tell-the-tale",
     content: [
       {
         heading: "Why brush your dog's teeth?",
@@ -287,7 +281,6 @@ const articles = [
       }
     ]
   },
- 
   // 9. REMEMBERING A PET
   {
     id: 9,
@@ -320,7 +313,6 @@ const articles = [
       }
     ]
   },
- 
   // 10. PET LONELINESS
   {
     id: 10,
@@ -357,7 +349,6 @@ const articles = [
       }
     ]
   },
- 
   // 11. SHOULD PETS SLEEP IN YOUR BED?
   {
     id: 11,
@@ -390,7 +381,6 @@ const articles = [
       }
     ]
   },
- 
   // 12. CAT MEALTIME
   {
     id: 12,
@@ -428,11 +418,11 @@ const articles = [
     ]
   }
 ];
- 
- 
+
+
 export default function PetCareGuide() {
   const [selectedArticle, setSelectedArticle] = useState(null);
- 
+
   if (selectedArticle) {
     return (
       <section className="pet-guide">
@@ -442,27 +432,23 @@ export default function PetCareGuide() {
         >
           ← Back to PetCare Guide
         </button>
- 
         <article className="guide-detail">
           <img
             src={selectedArticle.image}
             alt={selectedArticle.title}
             className="guide-detail-image"
           />
- 
           <p className="guide-category">{selectedArticle.category}</p>
           <h1>{selectedArticle.title}</h1>
           <p className="guide-description">
             {selectedArticle.description}
           </p>
- 
           {selectedArticle.content.map((section, index) => (
             <section className="guide-article-section" key={index}>
               <h2>{section.heading}</h2>
               <p>{section.text}</p>
             </section>
           ))}
- 
           <p className="guide-disclaimer">
             Note: This article provides general educational information.
             It does not replace professional veterinary advice.
@@ -472,14 +458,12 @@ export default function PetCareGuide() {
       </section>
     );
   }
- 
   return (
     <section className="pet-guide">
       <div className="guide-header">
         <h1>PetCare Guide</h1>
         <p>Helpful articles to keep your pet healthy and happy.</p>
       </div>
- 
       <div className="guide-grid">
         {articles.map((article) => (
           <article className="guide-card" key={article.id}>
@@ -488,11 +472,11 @@ export default function PetCareGuide() {
               alt={article.title}
               className="guide-card-image"
             />
- 
+
             <div className="guide-card-content">
               <h2>{article.title}</h2>
               <p>{article.description}</p>
- 
+
               <div className="guide-card-footer">
                 <button
                   className="btn btn-primary btn-sm"

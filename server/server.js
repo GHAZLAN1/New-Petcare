@@ -1,38 +1,49 @@
-const dns = require('dns');
-dns.setServers(['8.8.8.8', '8.8.4.4']);
-
-require('dotenv').config();
+require('dotenv').config({
+  path: require('path').join(__dirname, '.env')
+});
 const express = require('express');
 const cors = require('cors');
-const connectDB = require('./config/db');
 const path = require('path');
-const fs = require('fs');
+
+const connectDB = require('./config/db');
+const createAdmin = require('./config/createAdmin');
+
+// Routes
+const authRoutes = require('./routes/auth');
+const reportRoutes = require('./routes/reports');
+const adminRoutes = require('./routes/admin');
 
 const app = express();
+
+// Middleware
 app.use(cors());
 app.use(express.json());
-if (!fs.existsSync('uploads')) fs.mkdirSync('uploads');
+
+// Serve uploaded pet images
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
-app.use('/api/auth', require('./routes/auth'));
-app.use('/api/reports', require('./routes/reports'));
-app.use('/api/admin', require('./routes/admin'));
+// API Routes
+app.use('/api/auth', authRoutes);
+app.use('/api/reports', reportRoutes);
+app.use('/api/admin', adminRoutes);
 
-// Catch-all error handler
-app.use((err, req, res, next) => {
-  console.error(err);
-  res.status(500).send({ message: 'Server error. Please try again.' });
+// Default route
+app.get('/', (req, res) => {
+  res.send('PetCare API is running...');
 });
 
+// Server port
 const PORT = process.env.PORT || 5000;
 
-if (!process.env.JWT_SECRET) {
-  console.error('Missing JWT_SECRET in server/.env');
-  process.exit(1);
-}
-
+// Connect to MongoDB, create admin, then start server
 connectDB()
-  .then(() => app.listen(PORT, () => console.log('Server connected at port no ' + PORT)))
+  .then(async () => {
+    await createAdmin();
+
+    app.listen(PORT, () => {
+      console.log(`PetCare server is running on port ${PORT}`);
+    });
+  })
   .catch((err) => {
     console.error('Database connection failed:', err.message);
     process.exit(1);

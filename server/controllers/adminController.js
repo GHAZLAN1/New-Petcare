@@ -5,7 +5,13 @@ const Report = require('../models/Report');
 // Only administrators can access this summary.
 exports.getDashboard = async (req, res, next) => {
   try {
-    const [totalUsers, totalReports, lostPets, foundPets, recentReports] = await Promise.all([
+    const [
+      totalUsers,
+      totalReports,
+      lostPets,
+      foundPets,
+      recentReports
+    ] = await Promise.all([
       User.countDocuments(),
       Report.countDocuments(),
       Report.countDocuments({ reportType: 'Lost' }),
@@ -17,13 +23,23 @@ exports.getDashboard = async (req, res, next) => {
     ]);
 
     res.json({
-      stats: { totalUsers, totalReports, lostPets, foundPets },
+      stats: {
+        totalUsers,
+        totalReports,
+        lostPets,
+        foundPets
+      },
+
       recentReports: recentReports.map((report) => ({
         _id: report._id,
         petName: report.petName,
         petType: report.petType,
         reportType: report.reportType,
         location: report.location,
+
+        // Include the uploaded pet image URL
+        photoUrl: report.photoUrl,
+
         ownerName: report.user
           ? `${report.user.firstName} ${report.user.lastName}`
           : 'Pet owner'
