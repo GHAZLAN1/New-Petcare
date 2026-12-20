@@ -1,3 +1,4 @@
+const API = import.meta.env.VITE_API_URL || "http://localhost:5000";
 export default function ReportCard({
   report,
   onEdit,
@@ -28,10 +29,12 @@ export default function ReportCard({
     <article className="card report-card">
       <div className="report-photo">
         {report.photoUrl ? (
-          <img
-            src={report.photoUrl}
-            alt={report.petName}
-          />
+         <img
+          src={report.photoUrl.startsWith('http')
+          ? report.photoUrl
+          : `${API}/${report.photoUrl.replace(/^\/+/, '')}`}
+              alt={report.petName}
+              />
         ) : (
           <div
             className="photo-placeholder"
