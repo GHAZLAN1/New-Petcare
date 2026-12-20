@@ -34,7 +34,8 @@ app.get('/', (req, res) => {
 });
 
 // Server port
-const PORT = process.env.PORT || 5000;
+const PORT = process.env.PORT || 5000; 
+const conStr = process.env.MONGO_URI; 
 
 // MongoDB connection
 async function connectDB() {
