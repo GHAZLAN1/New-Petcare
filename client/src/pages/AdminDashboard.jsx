@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useSelector } from 'react-redux';
@@ -70,13 +71,6 @@ export default function AdminDashboard() {
           </Link>
         </nav>
 
-        <div className="dashboard-sidebar-bottom">
-          <span>💚</span>
-          <p>
-            Thank you for helping make Oman a safer place for pets.
-          </p>
-        </div>
-
       </aside>
 
       {/* Main Content */}
@@ -86,10 +80,8 @@ export default function AdminDashboard() {
           <div>
             <p className="dashboard-eyebrow">ADMIN DASHBOARD</p>
             <h1>Welcome, Administrator!</h1>
-            <p>Here's what's happening in your PetCare community.</p>
+            <p>Here's what's happening in PetCare.</p>
           </div>
-
-          <div className="dashboard-heading-icon">🐾</div>
         </div>
 
         {error && (
@@ -142,6 +134,7 @@ export default function AdminDashboard() {
         {/* Recent Reports and Quick Access */}
         <div className="dashboard-panels">
 
+          {/* Recent Reports */}
           <div className="dashboard-section card">
 
             <div className="dashboard-section-heading">
@@ -164,15 +157,16 @@ export default function AdminDashboard() {
               </div>
             )}
 
+            {/* Recent Reports with uploaded images */}
             {recentReports.map((report) => (
               <div className="dashboard-report-row" key={report._id}>
 
-                {/* Actual uploaded pet image */}
+                {/* Pet Image */}
                 <div className="dashboard-report-pet-image">
                   {report.photoUrl ? (
                     <img
                       src={report.photoUrl}
-                      alt={report.petName}
+                      alt={report.petName || 'Reported pet'}
                       onError={(e) => {
                         e.currentTarget.style.display = 'none';
                         e.currentTarget.nextElementSibling.style.display = 'flex';
@@ -188,12 +182,14 @@ export default function AdminDashboard() {
                   </span>
                 </div>
 
+                {/* Report Information */}
                 <div className="dashboard-report-info">
                   <strong>{report.petName}</strong>
                   <p>{report.petType} · {report.location}</p>
                   <span>{report.ownerName || 'Pet owner'}</span>
                 </div>
 
+                {/* Report Type */}
                 <span
                   className={`dashboard-report-type ${
                     report.reportType === 'Lost' ? 'lost' : 'found'
@@ -230,13 +226,6 @@ export default function AdminDashboard() {
               </div>
               <b>›</b>
             </Link>
-
-            <div className="dashboard-admin-note">
-              <span>💡</span>
-              <p>
-                Keep an eye on new reports to help the PetCare community.
-              </p>
-            </div>
 
           </div>
 

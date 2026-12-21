@@ -59,10 +59,7 @@ export default function UserDashboard() {
 
         </nav>
 
-        <div className="dashboard-sidebar-bottom">
-          <span>💚</span>
-          <p>Every pet deserves a safe and loving home.</p>
-        </div>
+   
 
       </aside>
 
@@ -82,11 +79,6 @@ export default function UserDashboard() {
             </p>
           </div>
 
-          <div className="dashboard-pet-decoration">
-            <span>🐶</span>
-            <span>♡</span>
-            <span>🐱</span>
-          </div>
         </div>
 
         {/* Statistics and Create Report */}
