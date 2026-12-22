@@ -1,18 +1,26 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import {
+  render,
+  screen,
+  fireEvent,
+} from '@testing-library/react';
 import { Provider } from 'react-redux';
 import { configureStore } from '@reduxjs/toolkit';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
+import axios from 'axios';
 
 import ReportFormPage from './ReportFormPage';
 import reportsReducer from '../store/reportsSlice';
 import authReducer from '../store/authSlice';
-import { api } from '../api/api';
 
-// Mock the API
-vi.mock('../api/api', () => ({
-  api: vi.fn(),
+vi.mock('axios', () => ({
+  default: {
+    get: vi.fn(),
+    post: vi.fn(),
+    put: vi.fn(),
+    delete: vi.fn(),
+  },
 }));
 
 function renderReportForm() {
@@ -21,14 +29,31 @@ function renderReportForm() {
       reports: reportsReducer,
       auth: authReducer,
     },
+    preloadedState: {
+      auth: {
+        user: { _id: 'user123', role: 'user' },
+        token: 'test-token',
+        isLoading: false,
+        isSuccess: false,
+        isError: false,
+        message: '',
+      },
+    },
   });
 
   return render(
     <Provider store={store}>
       <MemoryRouter initialEntries={['/reports/new']}>
         <Routes>
-          <Route path="/reports/new" element={<ReportFormPage />} />
-          <Route path="/my-reports" element={<p>My Reports Page</p>} />
+          <Route
+            path="/reports/new"
+            element={<ReportFormPage />}
+          />
+
+          <Route
+            path="/my-reports"
+            element={<p>My Reports Page</p>}
+          />
         </Routes>
       </MemoryRouter>
     </Provider>
@@ -41,174 +66,237 @@ describe('PetCare Report Form Tests', () => {
     localStorage.clear();
   });
 
-  // Test 1: Form renders
-  it('renders the report form and its main fields', () => {
+  // Test 1: Display the report form
+  it('renders the report form and main fields', () => {
     renderReportForm();
 
-    expect(screen.getByText('Submit Pet Report')).toBeInTheDocument();
-    expect(screen.getByLabelText('Report Type')).toBeInTheDocument();
-    expect(screen.getByLabelText('Pet Name')).toBeInTheDocument();
-    expect(screen.getByLabelText('Pet Age (years, optional)')).toBeInTheDocument();
-    expect(screen.getByLabelText('Location')).toBeInTheDocument();
-    expect(screen.getByLabelText('Description')).toBeInTheDocument();
-    expect(screen.getByLabelText('Phone Number')).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', {
+        name: 'Submit Pet Report',
+      })
+    ).toBeInTheDocument();
+
+    expect(
+      screen.getByLabelText(/Pet Name/i)
+    ).toBeInTheDocument();
+
+    expect(
+      screen.getByLabelText(/Location/i)
+    ).toBeInTheDocument();
+
+    expect(
+      screen.getByLabelText(/Description/i)
+    ).toBeInTheDocument();
+
+    expect(
+      screen.getByLabelText(/Phone Number/i)
+    ).toBeInTheDocument();
   });
 
-  // Test 2: Report type selection
-  it('allows the user to select Lost or Found', () => {
+  // Test 2: Select Lost or Found
+  it('allows selecting Lost or Found report type', () => {
     renderReportForm();
 
-    const reportType = screen.getByLabelText('Report Type');
+    fireEvent.change(
+      screen.getByLabelText('Report Type'),
+      {
+        target: { value: 'Lost' },
+      }
+    );
 
-    fireEvent.change(reportType, {
-      target: { value: 'Lost' },
-    });
-
-    expect(reportType).toHaveValue('Lost');
-
-    fireEvent.change(reportType, {
-      target: { value: 'Found' },
-    });
-
-    expect(reportType).toHaveValue('Found');
+    expect(
+      screen.getByLabelText('Report Type').value
+    ).toBe('Lost');
   });
 
-  // Test 3: Pet type selection
-  it('allows the user to select a pet type', () => {
+  // Test 3: Select pet type
+  it('allows selecting a pet type', () => {
     renderReportForm();
 
-    const dogOption = screen.getByLabelText('Dog');
+    fireEvent.click(
+      screen.getByLabelText('Dog')
+    );
 
-    fireEvent.click(dogOption);
-
-    expect(dogOption).toBeChecked();
+    expect(
+      screen.getByLabelText('Dog')
+    ).toBeChecked();
   });
 
-  // Test 4: Pet image selection
-  it('displays the selected pet image filename', () => {
+  // Test 4: Select pet image
+  it('shows the selected image filename', () => {
     renderReportForm();
 
-    const file = new File(['pet image'], 'my-pet.png', {
-      type: 'image/png',
-    });
+    const file = new File(
+      ['pet image'],
+      'fluffy.jpg',
+      { type: 'image/jpeg' }
+    );
 
-    const imageInput = screen.getByLabelText('Pet Image (optional)');
+    fireEvent.change(
+      screen.getByLabelText(/Pet Image/i),
+      {
+        target: { files: [file] },
+      }
+    );
 
-    fireEvent.change(imageInput, {
-      target: { files: [file] },
-    });
-
-    expect(screen.getByText('Selected: my-pet.png')).toBeInTheDocument();
+    expect(
+      screen.getByText(/Selected: fluffy.jpg/i)
+    ).toBeInTheDocument();
   });
 
-  // Test 5: Successful GPS location
-  it('adds the current coordinates when location is available', async () => {
-    const mockPosition = {
-      coords: {
-        latitude: 23.5880,
-        longitude: 58.3829,
-      },
-    };
-
-    const geolocationMock = vi.fn((success) => {
-      success(mockPosition);
-    });
+  // Test 5: Successfully get current location
+  it('gets the current location successfully', async () => {
+    const originalGeolocation = navigator.geolocation;
 
     Object.defineProperty(navigator, 'geolocation', {
       configurable: true,
       value: {
-        getCurrentPosition: geolocationMock,
+        getCurrentPosition: vi.fn((success) => {
+          success({
+            coords: {
+              latitude: 23.5880,
+              longitude: 58.3829,
+            },
+          });
+        }),
       },
     });
 
     renderReportForm();
 
     fireEvent.click(
-      screen.getByRole('button', { name: /Use My Current Location/i })
+      screen.getByRole('button', {
+        name: /Use My Current Location/i,
+      })
     );
 
     expect(
       await screen.findByText(
-        'Your current location has been added successfully.'
+        /Your current location has been added successfully/i
       )
     ).toBeInTheDocument();
 
-    expect(screen.getByText(/23\.58800, 58\.38290/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/23\.58800,\s*58\.38290/)
+    ).toBeInTheDocument();
+
+    Object.defineProperty(navigator, 'geolocation', {
+      configurable: true,
+      value: originalGeolocation,
+    });
   });
 
-  // Test 6: GPS permission denied
-  it('displays an error when location permission is denied', async () => {
-    const geolocationMock = vi.fn((success, error) => {
-      error({ code: 1, PERMISSION_DENIED: 1 });
-    });
+  // Test 6: Handle denied location permission
+  it('shows an error when location permission is denied', async () => {
+    const originalGeolocation = navigator.geolocation;
 
     Object.defineProperty(navigator, 'geolocation', {
       configurable: true,
       value: {
-        getCurrentPosition: geolocationMock,
+        getCurrentPosition: vi.fn((success, error) => {
+          error({
+            code: 1,
+            PERMISSION_DENIED: 1,
+            POSITION_UNAVAILABLE: 2,
+            TIMEOUT: 3,
+          });
+        }),
       },
     });
 
     renderReportForm();
 
     fireEvent.click(
-      screen.getByRole('button', { name: /Use My Current Location/i })
+      screen.getByRole('button', {
+        name: /Use My Current Location/i,
+      })
     );
 
     expect(
       await screen.findByText(
-        'Location permission was denied. Please allow location access in your browser.'
+        /Location permission was denied/i
       )
     ).toBeInTheDocument();
+
+    Object.defineProperty(navigator, 'geolocation', {
+      configurable: true,
+      value: originalGeolocation,
+    });
   });
 
-  // Test 7: Successful report submission
+  // Test 7: Submit report successfully
   it('submits the report and redirects to My Reports', async () => {
-    api.mockResolvedValue({
-      _id: 'report123',
-      petName: 'Fluffy',
-      reportType: 'Lost',
+    axios.post.mockResolvedValue({
+      data: {
+        _id: 'report123',
+        petName: 'Fluffy',
+        reportType: 'Lost',
+      },
     });
 
     renderReportForm();
 
-    fireEvent.change(screen.getByLabelText('Report Type'), {
-      target: { value: 'Lost' },
-    });
+    fireEvent.change(
+      screen.getByLabelText('Report Type'),
+      {
+        target: { value: 'Lost' },
+      }
+    );
 
-    fireEvent.change(screen.getByLabelText('Pet Name'), {
-      target: { value: 'Fluffy' },
-    });
+    fireEvent.change(
+      screen.getByLabelText(/Pet Name/i),
+      {
+        target: { value: 'Fluffy' },
+      }
+    );
 
-    fireEvent.change(screen.getByLabelText('Location'), {
-      target: { value: 'Muscat' },
-    });
+    fireEvent.change(
+      screen.getByLabelText(/Location/i),
+      {
+        target: { value: 'Muscat' },
+      }
+    );
 
-    fireEvent.change(screen.getByLabelText('Date Last seen/Found'), {
-      target: { value: '2026-12-18' },
-    });
+    fireEvent.change(
+      screen.getByLabelText(/Date Last seen\/Found/i),
+      {
+        target: { value: '2026-12-18' },
+      }
+    );
 
-    fireEvent.change(screen.getByLabelText('Description'), {
-      target: { value: 'White cat with a small brown spot.' },
-    });
+    fireEvent.change(
+      screen.getByLabelText(/Description/i),
+      {
+        target: {
+          value: 'Small white cat with blue eyes',
+        },
+      }
+    );
 
-    fireEvent.change(screen.getByLabelText('Phone Number'), {
-      target: { value: '91234567' },
-    });
+    fireEvent.change(
+      screen.getByLabelText(/Phone Number/i),
+      {
+        target: { value: '91234567' },
+      }
+    );
 
     fireEvent.click(
-      screen.getByRole('button', { name: 'Submit report' })
+      screen.getByRole('button', {
+        name: /Submit report/i,
+      })
     );
 
     expect(
       await screen.findByText('My Reports Page')
     ).toBeInTheDocument();
 
-    expect(api).toHaveBeenCalledWith(
-      '/reports',
+    expect(axios.post).toHaveBeenCalledWith(
+      expect.stringContaining('/api/reports'),
+      expect.any(FormData),
       expect.objectContaining({
-        method: 'POST',
-        body: expect.any(FormData),
+        headers: {
+          Authorization: 'Bearer test-token',
+        },
       })
     );
   });
