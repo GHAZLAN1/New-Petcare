@@ -1,9 +1,7 @@
-const API = import.meta.env.VITE_API_URL || "http://localhost:5000";
-export default function ReportCard({
-  report,
-  onEdit,
-  onDelete
-}) {
+
+const API = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+
+export default function ReportCard({ report, onEdit, onDelete }) {
   const when =
     report.daysAgo === 0
       ? 'Today'
@@ -25,21 +23,29 @@ export default function ReportCard({
     ? `https://www.google.com/maps?q=${report.latitude},${report.longitude}`
     : null;
 
+  // Build the correct image URL
+  const imagePath = report.photoUrl;
+
+  const imageUrl = imagePath
+    ? imagePath.startsWith('http')
+      ? imagePath
+      : `${API}/${imagePath.replace(/^\/+/, '')}`
+    : null;
+
   return (
     <article className="card report-card">
       <div className="report-photo">
-        {report.photoUrl ? (
-         <img
-          src={report.photoUrl.startsWith('http')
-          ? report.photoUrl
-          : `${API}/${report.photoUrl.replace(/^\/+/, '')}`}
-              alt={report.petName}
-              />
+        {imageUrl ? (
+          <img
+            src={imageUrl}
+            alt={report.petName}
+            onError={(e) => {
+              console.error('Failed to load report image:', imageUrl);
+              e.currentTarget.style.display = 'none';
+            }}
+          />
         ) : (
-          <div
-            className="photo-placeholder"
-            aria-hidden="true"
-          >
+          <div className="photo-placeholder" aria-hidden="true">
             {report.petType === 'Dog'
               ? '🐶'
               : report.petType === 'Cat'
@@ -48,11 +54,7 @@ export default function ReportCard({
           </div>
         )}
 
-        <span
-          className={`badge ${
-            isLost ? 'badge-lost' : 'badge-found'
-          }`}
-        >
+        <span className={`badge ${isLost ? 'badge-lost' : 'badge-found'}`}>
           {report.reportType}
         </span>
       </div>
@@ -82,13 +84,9 @@ export default function ReportCard({
           </a>
         )}
 
-        <p className="report-desc">
-          {report.description}
-        </p>
+        <p className="report-desc">{report.description}</p>
 
-        <span className="chip">
-          {report.contactPhone}
-        </span>
+        <span className="chip">{report.contactPhone}</span>
 
         {(onEdit || onDelete) && (
           <div className="card-actions">
