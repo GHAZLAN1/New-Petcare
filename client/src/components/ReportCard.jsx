@@ -86,7 +86,9 @@ export default function ReportCard({ report, onEdit, onDelete }) {
 
         <p className="report-desc">{report.description}</p>
 
-        <span className="chip">{report.contactPhone}</span>
+        {report.contactByPhone === true && (
+  <span className="chip">{report.contactPhone}</span>
+)}
 
         {(onEdit || onDelete) && (
           <div className="card-actions">
